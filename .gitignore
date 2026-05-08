@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node (none used, but just in case)
+node_modules/
+npm-debug.log*
+
+# Local env
+.env
+.env.local

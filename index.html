@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit Union Overdraft Prevention Agent</title>
+<style>
+/* ─── CSS Variables (matching cu-assistant-v3 palette) ───────── */
+:root {
+  --blue-700: #1d4ed8;
+  --blue-600: #2563eb;
+  --blue-500: #3b82f6;
+  --blue-100: #dbeafe;
+  --blue-50: #eff6ff;
+  --green-700: #15803d;
+  --green-600: #16a34a;
+  --green-500: #22c55e;
+  --green-100: #dcfce7;
+  --green-50: #f0fdf4;
+  --amber-700: #b45309;
+  --amber-600: #d97706;
+  --amber-500: #f59e0b;
+  --amber-100: #fef3c7;
+  --amber-50: #fffbeb;
+  --red-700: #b91c1c;
+  --red-600: #dc2626;
+  --red-500: #ef4444;
+  --red-100: #fee2e2;
+  --red-50: #fef2f2;
+  --purple-700: #7e22ce;
+  --purple-600: #9333ea;
+  --gray-900: #111827;
+  --gray-800: #1f2937;
+  --gray-700: #374151;
+  --gray-600: #4b5563;
+  --gray-500: #6b7280;
+  --gray-400: #9ca3af;
+  --gray-300: #d1d5db;
+  --gray-200: #e5e7eb;
+  --gray-100: #f3f4f6;
+  --gray-50: #f9fafb;
+  --white: #ffffff;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --header-h: 56px;
+  --accent: var(--blue-600);
+  --accent-light: var(--blue-100);
+  --accent-bg: var(--blue-50);
+}
+
+/* ─── Reset & Base ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--gray-50);
+  color: var(--gray-900);
+  line-height: 1.6;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ─── Header (same style as v3) ────────────────────────────── */
+.header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: white;
+  padding: 0 24px;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+.header-brand {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header-brand svg { flex-shrink: 0; opacity: 0.9; }
+.header-badge {
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(255,255,255,0.12);
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  color: rgba(255,255,255,0.7);
+}
+.header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-status {
+  font-size: 12px;
+  color: rgba(255,255,255,0.7);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.header-status .status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green-500);
+  display: inline-block;
+  box-shadow: 0 0 0 0 rgba(34,197,94,0.7);
+  animation: livePulse 2s infinite;
+}
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+}
+
+/* ─── App Layout: 3 panes ──────────────────────────────────── */
+.app-layout {
+  display: flex;
+  height: calc(100vh - var(--header-h));
+  background: var(--gray-50);
+}
+
+/* ─── Left Pane: Agent Activity ────────────────────────────── */
+.left-pane {
+  width: 360px;
+  background: var(--white);
+  border-right: 1px solid var(--gray-200);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pane-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gray-200);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.pane-header svg { color: var(--blue-600); }
+.pane-header-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gray-900);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.pane-header-sub {
+  font-size: 11px;
+  color: var(--gray-500);
+  margin-left: auto;
+}
+.activity-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.activity-empty {
+  text-align: center;
+  padding: 40px 12px;
+  color: var(--gray-400);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.activity-empty svg {
+  margin-bottom: 12px;
+  opacity: 0.6;
+}
+.activity-item {
+  position: relative;
+  padding: 0 0 18px 28px;
+  font-size: 13px;
+  line-height: 1.5;
+  border-left: 2px solid var(--gray-200);
+  margin-left: 8px;
+  animation: fadeInUp 0.35s ease-out;
+}
+.activity-item:last-child { border-left-color: transparent; padding-bottom: 4px; }
+.activity-item::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--blue-600);
+  border: 2px solid var(--white);
+  box-shadow: 0 0 0 1px var(--blue-100);
+}
+.activity-item.alert::before { background: var(--red-600); box-shadow: 0 0 0 1px var(--red-100); }
+.activity-item.success::before { background: var(--green-600); box-shadow: 0 0 0 1px var(--green-100); }
+.activity-item.amber::before { background: var(--amber-600); box-shadow: 0 0 0 1px var(--amber-100); }
+.activity-time {
+  font-size: 10px;
+  color: var(--gray-400);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+}
+.activity-title {
+  font-weight: 600;
+  color: var(--gray-900);
+  margin-bottom: 2px;
+}
+.activity-detail {
+  font-size: 12px;
+  color: var(--gray-600);
+  line-height: 1.5;
+}
+.activity-detail .mono { font-family: "SF Mono", "Fira Code", "Consolas", monospace; font-size: 11.5px; }
+.activity-detail strong { color: var(--gray-800); }
+.activity-block {
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  color: var(--gray-700);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.activity-block.alert {
+  background: var(--red-50);
+  border-color: var(--red-100);
+  color: var(--red-700);
+}
+.activity-block.success {
+  background: var(--green-50);
+  border-color: var(--green-100);
+  color: var(--green-700);
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Center Pane: Phone Mockup ────────────────────────────── */
+.center-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--gray-50);
+  overflow: hidden;
+  position: relative;
+}
+.scenario-banner {
+  width: 100%;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-bottom: 1px solid var(--blue-100);
+  text-align: center;
+}
+.scenario-banner-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue-700);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.scenario-banner-sub {
+  font-size: 12px;
+  color: var(--gray-600);
+  margin-top: 2px;
+}
+.scenario-banner.alert {
+  background: linear-gradient(135deg, var(--red-50) 0%, var(--red-100) 100%);
+  border-bottom-color: var(--red-100);
+}
+.scenario-banner.alert .scenario-banner-title { color: var(--red-700); }
+.scenario-banner.success {
+  background: linear-gradient(135deg, var(--green-50) 0%, var(--green-100) 100%);
+  border-bottom-color: var(--green-100);
+}
+.scenario-banner.success .scenario-banner-title { color: var(--green-700); }
+
+.phone-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  width: 100%;
+  overflow: hidden;
+}
+.phone {
+  width: 360px;
+  max-width: 100%;
+  height: 640px;
+  background: #0f172a;
+  border-radius: 42px;
+  padding: 12px;
+  box-shadow: 0 25px 60px -15px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.04);
+  position: relative;
+  flex-shrink: 0;
+}
+.phone-screen {
+  background: #f5f5f7;
+  border-radius: 32px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.phone-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 24px;
+  background: #0f172a;
+  border-radius: 0 0 14px 14px;
+  z-index: 5;
+}
+.phone-statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-900);
+  flex-shrink: 0;
+}
+.phone-statusbar .signal {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.phone-app-header {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(12px);
+  padding: 8px 16px 12px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.phone-app-back {
+  color: var(--blue-600);
+  font-size: 22px;
+  line-height: 1;
+}
+.phone-app-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+.phone-app-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.phone-app-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray-800);
+  line-height: 1.1;
+}
+.phone-app-sub {
+  font-size: 10px;
+  color: var(--gray-500);
+  line-height: 1.1;
+}
+.phone-app-info {
+  width: 24px;
+  text-align: right;
+  color: var(--blue-600);
+  font-size: 18px;
+}
+.sms-thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sms-thread::-webkit-scrollbar { width: 4px; }
+.sms-thread::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 2px; }
+.sms-empty {
+  text-align: center;
+  color: var(--gray-400);
+  font-size: 12px;
+  padding: 60px 20px;
+}
+.sms-day {
+  text-align: center;
+  font-size: 10px;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 4px 0 8px;
+  font-weight: 600;
+}
+.sms-bubble {
+  max-width: 78%;
+  padding: 8px 13px;
+  border-radius: 18px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  word-break: break-word;
+  animation: bubbleIn 0.3s ease-out;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+}
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.sms-bubble.agent {
+  background: #e9e9eb;
+  color: var(--gray-900);
+  align-self: flex-start;
+  border-bottom-left-radius: 5px;
+}
+.sms-bubble.agent.urgent {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border: 1px solid #fecaca;
+}
+.sms-bubble.member {
+  background: #007aff;
+  color: white;
+  align-self: flex-end;
+  border-bottom-right-radius: 5px;
+}
+.sms-bubble.member.option-tap {
+  background: #007aff;
+}
+.sms-bubble strong { font-weight: 700; }
+.sms-bubble .check-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 1px 0;
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+}
+.sms-bubble .check-list {
+  margin: 6px 0;
+  padding: 8px 10px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.05);
+}
+.sms-bubble .total-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(0,0,0,0.15);
+  font-weight: 700;
+  font-size: 12.5px;
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+}
+.sms-typing {
+  display: flex;
+  align-self: flex-start;
+  background: #e9e9eb;
+  padding: 10px 14px;
+  border-radius: 18px;
+  border-bottom-left-radius: 5px;
+  gap: 4px;
+}
+.sms-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gray-400);
+  animation: typingDot 1.2s infinite ease-in-out;
+}
+.sms-typing span:nth-child(2) { animation-delay: 0.15s; }
+.sms-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typingDot {
+  0%, 60%, 100% { transform: scale(0.8); opacity: 0.5; }
+  30% { transform: scale(1); opacity: 1; }
+}
+.sms-meta {
+  font-size: 10px;
+  color: var(--gray-500);
+  align-self: flex-start;
+  margin: 2px 0 4px 4px;
+}
+.sms-bubble.member ~ .sms-meta-self,
+.sms-meta-self {
+  align-self: flex-end !important;
+  margin-right: 4px;
+}
+
+/* Option buttons inside SMS thread */
+.sms-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: flex-start;
+  width: 78%;
+  margin-top: 4px;
+}
+.sms-option-btn {
+  border: 1px solid var(--blue-500);
+  background: white;
+  color: var(--blue-600);
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-family: var(--font);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s;
+  animation: bubbleIn 0.3s ease-out;
+}
+.sms-option-btn:hover {
+  background: var(--blue-50);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.sms-option-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.sms-option-btn .opt-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--blue-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.sms-option-btn .opt-text { flex: 1; }
+.sms-option-btn .opt-detail {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--gray-500);
+  margin-top: 1px;
+}
+.sms-option-btn.danger {
+  border-color: var(--gray-300);
+  color: var(--gray-600);
+}
+.sms-option-btn.danger .opt-icon { background: var(--gray-100); }
+
+/* Demo controls bottom bar */
+.demo-controls {
+  width: 100%;
+  padding: 14px 24px;
+  background: var(--white);
+  border-top: 1px solid var(--gray-200);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.demo-btn {
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--gray-300);
+  background: var(--white);
+  color: var(--gray-700);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+.demo-btn:hover { border-color: var(--blue-500); color: var(--blue-600); }
+.demo-btn.primary {
+  background: var(--blue-600);
+  border-color: var(--blue-600);
+  color: white;
+}
+.demo-btn.primary:hover {
+  background: var(--blue-700);
+  border-color: var(--blue-700);
+  color: white;
+  filter: brightness(1.05);
+}
+.demo-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.speed-control {
+  font-size: 12px;
+  color: var(--gray-600);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.speed-control select {
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: var(--font);
+  background: white;
+  color: var(--gray-700);
+  cursor: pointer;
+}
+
+/* ─── Right Pane: Member State + Impact ────────────────────── */
+.right-pane {
+  width: 360px;
+  background: var(--white);
+  border-left: 1px solid var(--gray-200);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.right-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+.member-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 1px solid var(--blue-100);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.member-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.member-info-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.member-info-id {
+  font-size: 11px;
+  color: var(--gray-500);
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  margin-top: 1px;
+}
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--gray-500);
+  margin: 14px 0 8px;
+  padding: 0 2px;
+}
+.account-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  background: var(--white);
+  transition: all 0.3s;
+}
+.account-row.highlighted {
+  border-color: var(--blue-500);
+  background: var(--blue-50);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
+}
+.account-row.danger {
+  border-color: var(--red-500);
+  background: var(--red-50);
+}
+.account-row.success-flash {
+  animation: successFlash 1s ease;
+}
+@keyframes successFlash {
+  0% { background: var(--green-100); }
+  100% { background: var(--white); }
+}
+.account-info-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+.account-info-num {
+  font-size: 10px;
+  color: var(--gray-500);
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+}
+.account-balance {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-900);
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  text-align: right;
+}
+.account-balance.negative { color: var(--red-600); }
+.account-projected {
+  font-size: 10px;
+  color: var(--gray-500);
+  text-align: right;
+  margin-top: 1px;
+}
+.account-projected.negative { color: var(--red-600); font-weight: 600; }
+
+.check-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.check-table th, .check-table td {
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--gray-100);
+}
+.check-table th {
+  background: var(--gray-50);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--gray-600);
+  font-weight: 700;
+}
+.check-table td.amt {
+  text-align: right;
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  font-weight: 600;
+}
+.check-table tr:last-child td { border-bottom: none; }
+.check-table tr.total-row {
+  background: var(--gray-50);
+  font-weight: 700;
+}
+.check-table tr.total-row td { color: var(--red-600); }
+
+.impact-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.impact-card.danger {
+  background: var(--red-50);
+  border: 1px solid var(--red-100);
+  border-left: 3px solid var(--red-500);
+  color: var(--red-700);
+}
+.impact-card.success {
+  background: var(--green-50);
+  border: 1px solid var(--green-100);
+  border-left: 3px solid var(--green-500);
+  color: var(--green-700);
+}
+.impact-title {
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.impact-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  font-size: 11.5px;
+}
+.impact-row.total {
+  border-top: 1px solid currentColor;
+  margin-top: 4px;
+  padding-top: 5px;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+.signal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--amber-100);
+  color: var(--amber-700);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* Diff value: animated change in balance */
+.diff-flash {
+  animation: diffFlash 1.2s ease;
+}
+@keyframes diffFlash {
+  0% { background: var(--green-100); transform: scale(1); }
+  30% { background: var(--green-100); transform: scale(1.04); }
+  100% { background: var(--white); transform: scale(1); }
+}
+
+/* Differentiation tag at the bottom */
+.diff-tag {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+  border: 1px solid #e9d5ff;
+  border-left: 3px solid var(--purple-600);
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--purple-700);
+}
+.diff-tag-title {
+  font-weight: 700;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--purple-700);
+  margin-bottom: 4px;
+}
+
+/* ─── Toast / Stage Indicator ──────────────────────────────── */
+.stage-indicator {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(15,23,42,0.85);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  z-index: 10;
+}
+.stage-indicator.show { display: flex; animation: bubbleIn 0.3s ease-out; }
+.stage-indicator .stage-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green-500);
+  animation: livePulse 1.5s infinite;
+}
+
+/* ─── Responsive ────────────────────────────────────────────── */
+@media (max-width: 1180px) {
+  .left-pane { width: 300px; }
+  .right-pane { width: 320px; }
+  .phone { width: 320px; height: 600px; }
+}
+@media (max-width: 920px) {
+  .left-pane { display: none; }
+  .right-pane { width: 280px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── Header ──────────────────────────────────────────────── -->
+<div class="header">
+  <div class="header-brand">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Credit Union Overdraft Prevention Agent
+    <span class="header-badge">DEMO</span>
+  </div>
+  <div class="header-right">
+    <div class="header-status">
+      <span class="status-dot"></span>
+      <span>Agent Online</span>
+    </div>
+    <span style="font-size:11px;color:rgba(255,255,255,0.4);">Powered by Vectara</span>
+  </div>
+</div>
+
+<!-- ─── App Layout ──────────────────────────────────────────── -->
+<div class="app-layout">
+
+  <!-- LEFT PANE: Agent Activity -->
+  <aside class="left-pane">
+    <div class="pane-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="pane-header-title">Agent Activity</span>
+      <span class="pane-header-sub" id="activity-sub">Idle</span>
+    </div>
+    <div class="activity-list" id="activity-list">
+      <div class="activity-empty">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg>
+        <div>Waiting for daily account scan…</div>
+        <div style="font-size:11px;margin-top:6px;color:var(--gray-300);">Press <strong>Run Scenario</strong> to simulate the nightly job detecting an at-risk member.</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER PANE: Phone + Controls -->
+  <div class="center-pane">
+    <div class="scenario-banner" id="scenario-banner">
+      <div class="scenario-banner-title">Scenario: Nightly Overdraft Sweep</div>
+      <div class="scenario-banner-sub">Tomorrow morning's posting cycle • 5 outgoing checks pending</div>
+    </div>
+
+    <div class="phone-stage">
+      <div class="phone">
+        <div class="stage-indicator" id="stage-indicator">
+          <span class="stage-dot"></span>
+          <span id="stage-label">Detecting</span>
+        </div>
+        <div class="phone-screen">
+          <div class="phone-notch"></div>
+          <div class="phone-statusbar">
+            <span>9:42 PM</span>
+            <span class="signal">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4"/><rect x="4" y="5" width="3" height="6"/><rect x="8" y="3" width="3" height="8"/><rect x="12" y="0" width="3" height="11"/></svg>
+              <svg width="14" height="11" viewBox="0 0 14 11" fill="currentColor"><path d="M7 1.5C4.5 1.5 2.3 2.5 0.5 4.2l1.4 1.4C3.3 4.2 5.1 3.5 7 3.5s3.7 0.7 5.1 2.1l1.4-1.4C11.7 2.5 9.5 1.5 7 1.5zM7 5.5c-1.4 0-2.7 0.5-3.7 1.5l1.4 1.4C5.4 7.7 6.2 7.5 7 7.5s1.6 0.2 2.3 0.9l1.4-1.4C9.7 6 8.4 5.5 7 5.5z"/></svg>
+              <span style="font-size:11px;font-weight:700;">100%</span>
+            </span>
+          </div>
+          <div class="phone-app-header">
+            <span class="phone-app-back">‹</span>
+            <div class="phone-app-contact">
+              <div class="phone-app-avatar">CU</div>
+              <div class="phone-app-name">Pacific Mountain CU</div>
+              <div class="phone-app-sub">verified sender</div>
+            </div>
+            <div class="phone-app-info">ⓘ</div>
+          </div>
+          <div class="sms-thread" id="sms-thread">
+            <div class="sms-empty">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="opacity:0.4;margin-bottom:8px;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <div>No messages yet.</div>
+              <div style="font-size:11px;margin-top:4px;">Member will be contacted when the agent detects an overdraft risk.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-controls">
+      <button class="demo-btn primary" id="run-btn" onclick="runScenario()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Run Scenario
+      </button>
+      <button class="demo-btn" id="reset-btn" onclick="resetScenario()" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Reset
+      </button>
+      <div class="speed-control">
+        <label for="speed">Speed</label>
+        <select id="speed">
+          <option value="1">1×</option>
+          <option value="2" selected>2×</option>
+          <option value="4">4×</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANE: Member State + Impact -->
+  <aside class="right-pane">
+    <div class="pane-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="pane-header-title">Member Account State</span>
+    </div>
+    <div class="right-content">
+      <div class="member-card">
+        <div class="member-avatar">JT</div>
+        <div>
+          <div class="member-info-name">Jeff Thompson</div>
+          <div class="member-info-id">Member #4421 · Since 2014</div>
+        </div>
+      </div>
+
+      <div class="section-label">Accounts</div>
+      <div class="account-row" id="acc-checking">
+        <div>
+          <div class="account-info-name">Checking</div>
+          <div class="account-info-num">****8765</div>
+        </div>
+        <div>
+          <div class="account-balance" id="bal-checking">$245.32</div>
+          <div class="account-projected negative" id="proj-checking">→ −$802.18 tomorrow</div>
+        </div>
+      </div>
+      <div class="account-row" id="acc-savings">
+        <div>
+          <div class="account-info-name">Savings</div>
+          <div class="account-info-num">****4421</div>
+        </div>
+        <div>
+          <div class="account-balance" id="bal-savings">$3,420.50</div>
+        </div>
+      </div>
+      <div class="account-row" id="acc-credit">
+        <div>
+          <div class="account-info-name">Platinum Visa</div>
+          <div class="account-info-num">****9012 · $4,200 available</div>
+        </div>
+        <div>
+          <div class="account-balance">$1,800.00</div>
+          <div class="account-projected">balance</div>
+        </div>
+      </div>
+
+      <div class="section-label">
+        Pending Checks <span class="signal-badge" id="signal-badge" style="display:none;">⚠ Detected by Agent</span>
+      </div>
+      <table class="check-table">
+        <thead>
+          <tr><th>#</th><th>Payee</th><th class="amt">Amount</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1247</td><td>Pacific Power Co.</td><td class="amt">$187.50</td></tr>
+          <tr><td>1248</td><td>Watson Property Mgmt</td><td class="amt">$625.00</td></tr>
+          <tr><td>1249</td><td>Walgreens</td><td class="amt">$42.18</td></tr>
+          <tr><td>1250</td><td>Walmart</td><td class="amt">$134.82</td></tr>
+          <tr><td>1251</td><td>Macy's</td><td class="amt">$58.00</td></tr>
+          <tr class="total-row"><td colspan="2">Posting tomorrow 8:00 AM</td><td class="amt">$1,047.50</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-label">Projected Impact (Without Agent)</div>
+      <div class="impact-card danger" id="impact-without">
+        <div class="impact-title">⚠ If checks bounce</div>
+        <div class="impact-row"><span>5× NSF fees ($35 ea.)</span><span>$175.00</span></div>
+        <div class="impact-row"><span>Merchant returned-check fees</span><span>~$200.00</span></div>
+        <div class="impact-row"><span>Merchant blackball risk</span><span>3 stores</span></div>
+        <div class="impact-row total"><span>Member exposure</span><span>~$375 + brand damage</span></div>
+      </div>
+
+      <div id="impact-with" style="display:none;">
+        <div class="section-label">Outcome (With Agent)</div>
+        <div class="impact-card success">
+          <div class="impact-title">✓ Crisis averted</div>
+          <div class="impact-row"><span>NSF fees prevented</span><span>$175.00</span></div>
+          <div class="impact-row"><span>Merchant fees avoided</span><span>~$200.00</span></div>
+          <div class="impact-row"><span>Merchant relationships</span><span>preserved</span></div>
+          <div class="impact-row total"><span>Estimated member savings</span><span>~$375.00</span></div>
+        </div>
+      </div>
+
+      <div class="diff-tag">
+        <div class="diff-tag-title">Why an agent — not a copilot</div>
+        A general copilot answers questions on demand. This agent <strong>watches</strong> account signals, <strong>predicts</strong> the financial event, <strong>reaches</strong> the member proactively, and <strong>executes</strong> the resolution. Task automation, not chat.
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+// ─── Demo Configuration ──────────────────────────────────────
+const STEP_DELAY_BASE = 1100; // ms baseline; divided by speed
+let speedMultiplier = 2;
+let scenarioRunning = false;
+let scenarioTimeouts = [];
+let stageStartTime = null;
+
+// ─── Helpers ──────────────────────────────────────────────────
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = String(text);
+  return div.innerHTML;
+}
+
+function delay(ms) {
+  const adjusted = ms / speedMultiplier;
+  return new Promise(resolve => {
+    const t = setTimeout(resolve, adjusted);
+    scenarioTimeouts.push(t);
+  });
+}
+
+function clearAllTimeouts() {
+  scenarioTimeouts.forEach(t => clearTimeout(t));
+  scenarioTimeouts = [];
+}
+
+function setStage(label) {
+  const ind = document.getElementById('stage-indicator');
+  const lbl = document.getElementById('stage-label');
+  document.getElementById('activity-sub').textContent = label;
+  lbl.textContent = label;
+  ind.classList.add('show');
+}
+
+function setScenarioBanner(title, sub, kind) {
+  const b = document.getElementById('scenario-banner');
+  b.classList.remove('alert', 'success');
+  if (kind) b.classList.add(kind);
+  b.querySelector('.scenario-banner-title').textContent = title;
+  b.querySelector('.scenario-banner-sub').textContent = sub;
+}
+
+function elapsed() {
+  if (!stageStartTime) return 'T+00:00';
+  const ms = Date.now() - stageStartTime;
+  const totalSec = Math.floor(ms / 1000);
+  const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return 'T+' + m + ':' + s;
+}
+
+// ─── Activity Log ────────────────────────────────────────────
+function addActivity(opts) {
+  const list = document.getElementById('activity-list');
+  // Remove the empty state if present
+  const empty = list.querySelector('.activity-empty');
+  if (empty) empty.remove();
+
+  const item = document.createElement('div');
+  item.className = 'activity-item' + (opts.kind ? (' ' + opts.kind) : '');
+  let inner = '';
+  inner += '<div class="activity-time">' + escapeHtml(opts.time || elapsed()) + '</div>';
+  inner += '<div class="activity-title">' + escapeHtml(opts.title || '') + '</div>';
+  if (opts.detail) {
+    inner += '<div class="activity-detail">' + opts.detail + '</div>';
+  }
+  if (opts.block) {
+    inner += '<div class="activity-block ' + (opts.blockKind || '') + '">' + escapeHtml(opts.block) + '</div>';
+  }
+  item.innerHTML = inner;
+  list.appendChild(item);
+  list.scrollTop = list.scrollHeight;
+}
+
+// ─── SMS Thread ──────────────────────────────────────────────
+function clearEmptySms() {
+  const empty = document.querySelector('#sms-thread .sms-empty');
+  if (empty) empty.remove();
+}
+
+function addSmsDay(text) {
+  clearEmptySms();
+  const t = document.getElementById('sms-thread');
+  const d = document.createElement('div');
+  d.className = 'sms-day';
+  d.textContent = text;
+  t.appendChild(d);
+  t.scrollTop = t.scrollHeight;
+}
+
+function showTyping() {
+  clearEmptySms();
+  const t = document.getElementById('sms-thread');
+  const tp = document.createElement('div');
+  tp.className = 'sms-typing';
+  tp.id = 'typing-indicator';
+  tp.innerHTML = '<span></span><span></span><span></span>';
+  t.appendChild(tp);
+  t.scrollTop = t.scrollHeight;
+}
+
+function hideTyping() {
+  const tp = document.getElementById('typing-indicator');
+  if (tp) tp.remove();
+}
+
+function addSms(role, htmlContent, opts) {
+  opts = opts || {};
+  clearEmptySms();
+  const thread = document.getElementById('sms-thread');
+  const bubble = document.createElement('div');
+  bubble.className = 'sms-bubble ' + role + (opts.urgent ? ' urgent' : '');
+  bubble.innerHTML = htmlContent;
+  thread.appendChild(bubble);
+  if (opts.label) {
+    const meta = document.createElement('div');
+    meta.className = 'sms-meta' + (role === 'member' ? ' sms-meta-self' : '');
+    meta.textContent = opts.label;
+    thread.appendChild(meta);
+  }
+  thread.scrollTop = thread.scrollHeight;
+  return bubble;
+}
+
+function addSmsOptions(options) {
+  clearEmptySms();
+  const thread = document.getElementById('sms-thread');
+  const wrap = document.createElement('div');
+  wrap.className = 'sms-options';
+  wrap.id = 'sms-options';
+  options.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'sms-option-btn' + (o.danger ? ' danger' : '');
+    btn.innerHTML =
+      '<span class="opt-icon">' + (o.icon || '✓') + '</span>' +
+      '<span class="opt-text">' + escapeHtml(o.label) +
+        (o.detail ? '<span class="opt-detail">' + escapeHtml(o.detail) + '</span>' : '') +
+      '</span>';
+    btn.onclick = () => handleOption(o.key, o.label);
+    wrap.appendChild(btn);
+  });
+  thread.appendChild(wrap);
+  thread.scrollTop = thread.scrollHeight;
+}
+
+function disableOptions() {
+  const wrap = document.getElementById('sms-options');
+  if (!wrap) return;
+  wrap.querySelectorAll('button').forEach(b => b.disabled = true);
+}
+
+// ─── Account Highlights ─────────────────────────────────────
+function flashAccount(id, kind) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (kind === 'danger') {
+    el.classList.add('danger');
+  } else if (kind === 'highlight') {
+    el.classList.add('highlighted');
+  } else if (kind === 'success') {
+    el.classList.add('success-flash');
+    setTimeout(() => el.classList.remove('success-flash'), 1200);
+  } else if (kind === 'clear') {
+    el.classList.remove('danger', 'highlighted');
+  }
+}
+
+function updateBalance(id, value, opts) {
+  opts = opts || {};
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = value;
+  if (opts.flash) {
+    el.classList.remove('diff-flash');
+    void el.offsetWidth;
+    el.classList.add('diff-flash');
+  }
+  if (opts.negative) el.classList.add('negative'); else el.classList.remove('negative');
+}
+
+// ─── Main Scenario ──────────────────────────────────────────
+async function runScenario() {
+  if (scenarioRunning) return;
+  speedMultiplier = parseFloat(document.getElementById('speed').value || '1');
+  scenarioRunning = true;
+  stageStartTime = Date.now();
+  document.getElementById('run-btn').disabled = true;
+  document.getElementById('reset-btn').disabled = false;
+
+  // ─── Stage 1: Detection ─────────────────────────────────
+  setStage('Detecting');
+  setScenarioBanner('Scanning tomorrow\'s posting cycle…', 'Agent reviewing all member accounts for projected NSF events', null);
+  addActivity({
+    title: 'Nightly account-risk scan started',
+    detail: 'Reviewing <strong>14,287 active checking accounts</strong> against next-day pending transactions.',
+    time: elapsed()
+  });
+  await delay(1300);
+
+  addActivity({
+    title: 'At-risk member identified',
+    detail: 'Member <strong>#4421 — Jeff Thompson</strong>',
+    block: 'INPUT SIGNAL\n  source: core_banking.scheduled_postings\n  member_id: 4421\n  posting_date: 2026-05-09 08:00\n  pending_items: 5 (checks)',
+    time: elapsed()
+  });
+  flashAccount('acc-checking', 'danger');
+  document.getElementById('signal-badge').style.display = 'inline-flex';
+  await delay(1500);
+
+  // ─── Stage 2: Analysis ───────────────────────────────────
+  setStage('Analyzing');
+  addActivity({
+    kind: 'amber',
+    title: 'Calculating projected balance',
+    detail: 'Current: <strong>$245.32</strong> &nbsp;·&nbsp; Pending out: <strong>$1,047.50</strong>',
+    block: 'PROJECTED BALANCE\n  $245.32 − $1,047.50 = −$802.18\n  status: OVERDRAFT (5 NSF events likely)',
+    blockKind: 'alert',
+    time: elapsed()
+  });
+  await delay(1500);
+
+  addActivity({
+    kind: 'amber',
+    title: 'Estimating downstream impact',
+    detail: '5× NSF fees ($175) + ~$200 merchant returned-check fees + 3 high-risk merchant relationships (Walgreens, Walmart, Macy\'s).',
+    time: elapsed()
+  });
+  await delay(1400);
+
+  // ─── Stage 3: Resolution Planning ────────────────────────
+  setStage('Planning');
+  addActivity({
+    title: 'Identifying available coverage sources',
+    detail: 'Savings ****4421: <strong>$3,420.50</strong> · Platinum Visa available: <strong>$4,200</strong>',
+    block: 'COVERAGE OPTIONS RANKED\n  1. Savings → Checking transfer (lowest cost)\n  2. Credit-card cash advance (interest applies)\n  3. Branch cash deposit (cutoff 3 PM)\n  4. Allow checks to bounce (member acknowledged)',
+    time: elapsed()
+  });
+  await delay(1500);
+
+  // ─── Stage 4: Notify Member ──────────────────────────────
+  setStage('Notifying');
+  setScenarioBanner('Member outreach in progress', 'SMS sent · awaiting member response', 'alert');
+  addActivity({
+    kind: 'alert',
+    title: 'Sending proactive SMS to member',
+    detail: 'Channel: SMS · +1 (415) ***-2284 · Verified',
+    time: elapsed()
+  });
+  addSmsDay('Tonight · 9:42 PM');
+  showTyping();
+  await delay(1100);
+  hideTyping();
+
+  addSms('agent', '<strong>Pacific Mountain CU heads-up</strong> 🛎️<br>Hi Jeff — quick alert.', { urgent: true });
+  await delay(700);
+  showTyping();
+  await delay(1000);
+  hideTyping();
+
+  addSms('agent',
+    'Tomorrow morning at 8&nbsp;AM, <strong>5 checks</strong> are scheduled to clear, but your checking only has <strong>$245.32</strong>.<br><br>' +
+    '<div class="check-list">' +
+      '<div class="check-row"><span>#1247 Pacific Power</span><span>$187.50</span></div>' +
+      '<div class="check-row"><span>#1248 Watson Prop Mgmt</span><span>$625.00</span></div>' +
+      '<div class="check-row"><span>#1249 Walgreens</span><span>$42.18</span></div>' +
+      '<div class="check-row"><span>#1250 Walmart</span><span>$134.82</span></div>' +
+      '<div class="check-row"><span>#1251 Macy\'s</span><span>$58.00</span></div>' +
+      '<div class="total-row"><span>Total</span><span>$1,047.50</span></div>' +
+    '</div>' +
+    'Without action, you\'d face <strong>$175 in NSF fees</strong> and possibly get blocked from paying by check at those merchants.',
+    { urgent: true }
+  );
+  await delay(900);
+  showTyping();
+  await delay(900);
+  hideTyping();
+  addSms('agent', 'How would you like to handle it? Tap one — I\'ll take it from there.', { urgent: true, label: 'delivered' });
+
+  await delay(500);
+  addSmsOptions([
+    { key: 'savings', icon: '💰', label: 'Move $810 from Savings', detail: 'Frees up enough to cover all 5 checks · no fee' },
+    { key: 'credit',  icon: '💳', label: 'Charge $810 to my Visa', detail: 'Uses available credit · interest may apply' },
+    { key: 'cash',    icon: '🏦', label: 'I\'ll deposit cash by 3 PM', detail: 'Branch deposit before posting cutoff' },
+    { key: 'bounce',  icon: '⚠️', label: 'Let the checks bounce', detail: 'I understand the fees & merchant impact', danger: true }
+  ]);
+
+  setStage('Awaiting member');
+  addActivity({
+    title: 'Notification delivered · awaiting member choice',
+    detail: 'Member can reply via SMS or tap an option in the secure link. Auto-fallback to voice call after 20 min.',
+    time: elapsed()
+  });
+  // Wait for user click → handleOption() will continue
+  scenarioRunning = false;
+  document.getElementById('run-btn').disabled = true;
+}
+
+// ─── Member Option Handler ───────────────────────────────────
+async function handleOption(key, label) {
+  if (scenarioRunning) return;
+  scenarioRunning = true;
+  disableOptions();
+
+  // Member bubble showing tap
+  addSms('member', escapeHtml(label), { label: 'sent' });
+
+  setStage('Executing');
+  setScenarioBanner('Executing member instruction', 'Agent acting on member choice…', 'alert');
+
+  if (key === 'savings') {
+    await executeSavingsTransfer();
+  } else if (key === 'credit') {
+    await executeCreditCharge();
+  } else if (key === 'cash') {
+    await executeCashHold();
+  } else if (key === 'bounce') {
+    await executeAcceptBounce();
+  }
+
+  scenarioRunning = false;
+}
+
+async function executeSavingsTransfer() {
+  await delay(700);
+  addActivity({
+    title: 'Member chose: Transfer from Savings',
+    detail: 'Initiating internal transfer · Savings ****4421 → Checking ****8765',
+    time: elapsed()
+  });
+  flashAccount('acc-savings', 'highlight');
+  await delay(900);
+  addActivity({
+    title: 'Internal transfer executed',
+    block: 'TRANSFER\n  amount: $810.00\n  from: SAV ****4421\n  to:   CHK ****8765\n  ref:  TRX-20260509-00471\n  status: SETTLED',
+    blockKind: 'success',
+    kind: 'success',
+    time: elapsed()
+  });
+  // Update balances
+  updateBalance('bal-savings', '$2,610.50', { flash: true });
+  updateBalance('bal-checking', '$1,055.32', { flash: true });
+  document.getElementById('proj-checking').textContent = '→ Cleared for tomorrow';
+  document.getElementById('proj-checking').classList.remove('negative');
+  document.getElementById('proj-checking').style.color = 'var(--green-700)';
+  document.getElementById('proj-checking').style.fontWeight = '600';
+  flashAccount('acc-savings', 'clear');
+  flashAccount('acc-checking', 'clear');
+  flashAccount('acc-checking', 'success');
+  await delay(900);
+
+  showTyping();
+  await delay(900);
+  hideTyping();
+  addSms('agent',
+    '✅ Done. I moved <strong>$810.00</strong> from Savings to Checking.<br><br>' +
+    'New checking balance: <strong>$1,055.32</strong><br>' +
+    'All 5 checks will clear normally tomorrow morning.<br><br>' +
+    '<em>You just avoided ~$375 in fees and kept your good standing at 3 merchants. 👍</em>'
+  );
+  await finishSuccess();
+}
+
+async function executeCreditCharge() {
+  await delay(700);
+  addActivity({
+    title: 'Member chose: Charge to Platinum Visa',
+    detail: 'Initiating cash advance · Visa ****9012 → Checking ****8765',
+    time: elapsed()
+  });
+  flashAccount('acc-credit', 'highlight');
+  await delay(900);
+  addActivity({
+    title: 'Cash advance executed',
+    block: 'CASH ADVANCE\n  amount: $810.00\n  card:   VISA ****9012\n  to:     CHK ****8765\n  ref:    TRX-20260509-00472\n  apr:    19.99% (advance)\n  status: SETTLED',
+    blockKind: 'success',
+    kind: 'success',
+    time: elapsed()
+  });
+  updateBalance('bal-checking', '$1,055.32', { flash: true });
+  document.getElementById('proj-checking').textContent = '→ Cleared for tomorrow';
+  document.getElementById('proj-checking').classList.remove('negative');
+  document.getElementById('proj-checking').style.color = 'var(--green-700)';
+  flashAccount('acc-credit', 'clear');
+  flashAccount('acc-checking', 'clear');
+  flashAccount('acc-checking', 'success');
+  await delay(900);
+
+  showTyping();
+  await delay(900);
+  hideTyping();
+  addSms('agent',
+    '✅ Done. <strong>$810.00</strong> advanced to Checking from your Visa.<br><br>' +
+    'New checking balance: <strong>$1,055.32</strong><br>' +
+    'All 5 checks will clear tomorrow morning.<br><br>' +
+    '<em>Note: cash-advance APR (19.99%) is in effect — pay this down soon to minimize interest.</em>'
+  );
+  await finishSuccess();
+}
+
+async function executeCashHold() {
+  await delay(700);
+  addActivity({
+    title: 'Member chose: Cash deposit by 3 PM',
+    detail: 'Placing 24-hr cash-pending hold; checks will be released after deposit posts.',
+    time: elapsed()
+  });
+  await delay(900);
+  addActivity({
+    title: 'Hold placed · branch coordination',
+    block: 'HOLD\n  posting_delay: 24h or until deposit ≥ $810\n  reminder_scheduled: 11:00 AM\n  branch_alert: 3 nearest branches notified',
+    blockKind: 'success',
+    kind: 'success',
+    time: elapsed()
+  });
+  document.getElementById('proj-checking').textContent = '→ Held pending deposit';
+  document.getElementById('proj-checking').style.color = 'var(--amber-700)';
+  await delay(900);
+
+  showTyping();
+  await delay(900);
+  hideTyping();
+  addSms('agent',
+    '👍 Got it. I placed a <strong>24-hour hold</strong> on the 5 checks.<br><br>' +
+    'Deposit at least <strong>$810</strong> by <strong>3:00 PM tomorrow</strong> at any branch — I\'ll text you a reminder at 11 AM.<br><br>' +
+    'Closest branches: <strong>Pine St (0.4 mi)</strong>, <strong>Mission (1.2 mi)</strong>, <strong>Daly City (3.8 mi)</strong>.'
+  );
+  await finishSuccess('Member committed to cash deposit by 3 PM cutoff');
+}
+
+async function executeAcceptBounce() {
+  await delay(700);
+  addActivity({
+    kind: 'alert',
+    title: 'Member chose: Accept bounce',
+    detail: 'Logging acknowledged-bounce decision · escalating courtesy waiver review.',
+    time: elapsed()
+  });
+  await delay(900);
+  addActivity({
+    kind: 'amber',
+    title: 'Goodwill review queued',
+    block: 'COURTESY REVIEW\n  member_tenure: 12 yrs\n  no_NSF_in: 24 months\n  recommendation: waive 2 of 5 NSF fees\n  routes_to: branch manager queue',
+    blockKind: 'alert',
+    time: elapsed()
+  });
+  await delay(900);
+
+  showTyping();
+  await delay(900);
+  hideTyping();
+  addSms('agent',
+    'Understood. I\'ve noted your decision.<br><br>' +
+    'Because you\'ve been a member for 12 years with no NSF in 24 months, I\'ve forwarded a <strong>goodwill request</strong> to waive 2 of the 5 fees. A branch manager will review and reach out.<br><br>' +
+    '<em>If you change your mind, just reply STOP-BOUNCE before 7 AM and I\'ll re-open the options.</em>'
+  );
+  await finishSuccess('Member acknowledged bounce; goodwill review queued');
+}
+
+async function finishSuccess(noteOverride) {
+  setStage('Resolved');
+  setScenarioBanner('Resolution complete', noteOverride || 'Crisis averted · agent run finished', 'success');
+
+  await delay(700);
+  addActivity({
+    kind: 'success',
+    title: 'Member confirmation sent',
+    detail: 'SMS receipt logged to member record. Audit trail complete.',
+    time: elapsed()
+  });
+  await delay(500);
+  addActivity({
+    kind: 'success',
+    title: 'Agent run complete',
+    detail: '<strong>Outcome:</strong> ' + (noteOverride || 'Estimated $375 in fees prevented · 3 merchant relationships preserved'),
+    time: elapsed()
+  });
+  document.getElementById('impact-with').style.display = 'block';
+  document.getElementById('impact-without').style.opacity = '0.55';
+  scenarioRunning = false;
+}
+
+// ─── Reset ───────────────────────────────────────────────────
+function resetScenario() {
+  clearAllTimeouts();
+  scenarioRunning = false;
+  stageStartTime = null;
+
+  // Reset banner
+  setScenarioBanner('Scenario: Nightly Overdraft Sweep', "Tomorrow morning's posting cycle • 5 outgoing checks pending", null);
+  document.getElementById('stage-indicator').classList.remove('show');
+  document.getElementById('activity-sub').textContent = 'Idle';
+
+  // Reset activity
+  document.getElementById('activity-list').innerHTML =
+    '<div class="activity-empty">' +
+      '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg>' +
+      '<div>Waiting for daily account scan…</div>' +
+      '<div style="font-size:11px;margin-top:6px;color:var(--gray-300);">Press <strong>Run Scenario</strong> to simulate the nightly job detecting an at-risk member.</div>' +
+    '</div>';
+
+  // Reset SMS thread
+  document.getElementById('sms-thread').innerHTML =
+    '<div class="sms-empty">' +
+      '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="opacity:0.4;margin-bottom:8px;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
+      '<div>No messages yet.</div>' +
+      '<div style="font-size:11px;margin-top:4px;">Member will be contacted when the agent detects an overdraft risk.</div>' +
+    '</div>';
+
+  // Reset balances
+  updateBalance('bal-checking', '$245.32');
+  updateBalance('bal-savings', '$3,420.50');
+  document.getElementById('proj-checking').textContent = '→ −$802.18 tomorrow';
+  document.getElementById('proj-checking').className = 'account-projected negative';
+  document.getElementById('proj-checking').style.color = '';
+  document.getElementById('proj-checking').style.fontWeight = '';
+
+  flashAccount('acc-checking', 'clear');
+  flashAccount('acc-savings', 'clear');
+  flashAccount('acc-credit', 'clear');
+  document.getElementById('signal-badge').style.display = 'none';
+
+  // Reset impact
+  document.getElementById('impact-with').style.display = 'none';
+  document.getElementById('impact-without').style.opacity = '1';
+
+  // Re-enable run
+  document.getElementById('run-btn').disabled = false;
+  document.getElementById('reset-btn').disabled = true;
+}
+
+// ─── Speed control wiring ───────────────────────────────────
+document.getElementById('speed').addEventListener('change', e => {
+  speedMultiplier = parseFloat(e.target.value);
+});
+
+// ─── Init ────────────────────────────────────────────────────
+console.log('Credit Union Overdraft Prevention Agent — Demo loaded');
+</script>
+</body>
+</html>
